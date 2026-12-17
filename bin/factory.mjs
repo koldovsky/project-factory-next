@@ -18,7 +18,7 @@ const definitions={
   verify:{control:'string','policy-digest':'string'},
   prompt:{control:'string',out:'string'},
   run:{control:'string',candidate:'string',store:'string','policy-digest':'string','run-id':'string',
-    agent:'string',model:'string',executable:'string','max-budget-usd':'string','base-url':'string',serve:'string'},
+    'record-trace':'boolean',agent:'string',model:'string',executable:'string','max-budget-usd':'string','base-url':'string',serve:'string'},
   inspect:{store:'string','run-id':'string'},
   recover:{store:'string','run-id':'string'},
   capture:{config:'string','base-url':'string',out:'string'},
@@ -46,7 +46,7 @@ try {
     case 'run': {
       if(o.serve && o['base-url']) throw new Error('Use either --serve or --base-url');
       const report=await runFactory({control:need(o,'control'),candidate:need(o,'candidate'),store:need(o,'store'),
-        policyDigest:need(o,'policy-digest'),agent:o.agent,model:o.model,executable:o.executable,
+        policyDigest:need(o,'policy-digest'),agent:o.agent,recordTrace:o['record-trace'],model:o.model,executable:o.executable,
         runId:o['run-id'],baseURL:o['base-url'],serveDir:o.serve,
         ...(o['max-budget-usd']!==undefined?{maxBudgetUsd:Number(o['max-budget-usd'])}:{})});
       output(report);process.exitCode=report.state==='passed'?0:1;break;
@@ -72,7 +72,7 @@ factory import-design --config visual.json --images image-map.json --out NEW_REF
 factory seal --control CONTROL
 factory verify --control CONTROL --policy-digest REVIEWED_SHA256
 factory run --control CONTROL --candidate CANDIDATE --store STORE --policy-digest REVIEWED_SHA256
-            [--agent manual|codex|claude] [--model NAME] [--executable PATH]
+            [--agent manual|codex|claude] [--model NAME] [--record-trace] [--executable PATH]
             [--run-id ID] [--serve .|dist | --base-url URL] [--max-budget-usd NUMBER]
 factory inspect --store STORE --run-id ID
 factory recover --store STORE --run-id ID

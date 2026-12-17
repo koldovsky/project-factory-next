@@ -28,7 +28,7 @@ function executionSpecification(options, candidate, evaluatorDigest) {
   }
   if(rawServeDir!==null) serveDir=path.relative(candidate,safePath(candidate,rawServeDir)).split(path.sep).join('/') || '.';
   return {agent:options.agent??'manual',model:optionalString('model'),executable:optionalString('executable'),
-    maxBudgetUsd:options.maxBudgetUsd??null,baseURL,serveDir,evaluatorDigest};
+    ...(options.recordTrace?{recordTrace:true}:{}),maxBudgetUsd:options.maxBudgetUsd??null,baseURL,serveDir,evaluatorDigest};
 }
 
 export function buildPrompt(task,profile,feedback='',builderBrief=[]) {
@@ -142,7 +142,9 @@ export async function runFactory(options) {
       transition(lease.dir,run,'building',{attempt:run.attempt,agent});
       let builder;
       if(agent!=='manual') {
-        builder=await runAgent({adapter:agent,candidateDir:candidate,prompt:buildPrompt(task,profile,feedback,builderBrief),
+        const prompt=buildPrompt(task,profile,feedback,builderBrief);
+        if(options.recordTrace) writeJson(path.join(attemptDir,'prompt.json'),{prompt,sha256:sha256(prompt)});
+        builder=await runAgent({adapter:agent,candidateDir:candidate,prompt,recordTrace:options.recordTrace,
           timeoutMs:task.budget.agentTimeoutMs,...(executionSpec.model!==null?{model:executionSpec.model}:{}),
           ...(executionSpec.executable!==null?{executable:executionSpec.executable}:{}),
           ...(executionSpec.maxBudgetUsd!==null?{maxBudgetUsd:executionSpec.maxBudgetUsd}:{})});
