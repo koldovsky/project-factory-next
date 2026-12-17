@@ -79,3 +79,7 @@ No third-party website content is bundled; the visual fixture is authored for th
 ## License
 
 [PolyForm Noncommercial 1.0.0](LICENSE). You may use, change and share the factory for personal study, research, experiments and hobby projects, and noncommercial organizations such as schools, universities, charities, public research and government bodies may use it too. Commercial use, including use inside a company or on client work, needs a separate commercial license: contact the author through [dev-ai.dev](https://dev-ai.dev/#contact). The [license text](LICENSE) is what governs; this paragraph only summarizes it.
+
+## Inspecting agent work
+
+Add `--record-trace` to a delivery run with Claude Code to store the exact factory input in each attempt's prompt.json and capture verbose stream-json events in builder.json (8 MiB limit). The flag is included in execution identity. Output is available after each attempt. Calls, arguments, results, code and prompts may contain sensitive data. Use isolated test inputs, restrict access to the run store and keep it out of version control. The dashboard's [factory workspace](https://github.com/koldovsky/project-factory-dashboard) enables this option. Existing runs cannot retroactively recover missing events.

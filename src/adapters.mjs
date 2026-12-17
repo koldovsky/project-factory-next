@@ -60,7 +60,7 @@ export function buildAgentInvocation(options) {
     ? ['exec', '--sandbox', 'workspace-write', '--config', 'approval_policy="never"',
       '--config', 'sandbox_workspace_write.network_access=false', '--config', 'allow_login_shell=false',
       '--cd', candidateDir, '--json', '--ephemeral', '--color', 'never']
-    : ['--print', '--output-format', 'json', '--input-format', 'text', '--restricted',
+    : ['--print', '--output-format', ...(options.recordTrace ? ['stream-json', '--verbose'] : ['json']), '--input-format', 'text', '--restricted',
       '--strict-mcp-config', '--tools', 'Read,Edit,Write,Glob,Grep', '--permission-mode', 'acceptEdits',
       '--permission-prompts', 'none', '--disable-slash-commands', '--no-chrome', '--no-session-persistence'];
   if (model !== undefined) args.push('--model', model);
@@ -187,6 +187,6 @@ export async function runBoundedProcess({ command, args = [], stdin = '', cwd, t
 export async function runAgent(options) {
   const invocation = buildAgentInvocation(options);
   const result = await runBoundedProcess({ ...invocation, cwd: options.candidateDir,
-    maxOutputBytes: options.maxOutputBytes, env: options.env ?? buildAgentEnvironment(options.adapter) });
+    maxOutputBytes: options.maxOutputBytes ?? (options.recordTrace ? 8 * 1024 * 1024 : DEFAULT_OUTPUT_BYTES), env: options.env ?? buildAgentEnvironment(options.adapter) });
   return { adapter: options.adapter, ...result };
 }

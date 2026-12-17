@@ -109,3 +109,12 @@ test('truncated Unicode and invalid output bytes cannot expand beyond the captur
     assert.ok(Buffer.byteLength(result.stdout) <= 5);
   }
 });
+
+test('Claude traces are opt-in and preserve restricted tools and stdin', () => {
+  const config = { ...options, adapter: 'claude' };
+  const ordinary = buildAgentInvocation(config);
+  const traced = buildAgentInvocation({ ...config, recordTrace: true });
+  assert.ok(!ordinary.args.includes('--verbose'));
+  assert.deepEqual(traced.args, ordinary.args.flatMap(x => x === 'json' ? ['stream-json', '--verbose'] : [x]));
+  assert.equal(traced.stdin, config.prompt);
+});
