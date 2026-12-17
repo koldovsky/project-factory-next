@@ -118,3 +118,19 @@ test('Claude traces are opt-in and preserve restricted tools and stdin', () => {
   assert.deepEqual(traced.args, ordinary.args.flatMap(x => x === 'json' ? ['stream-json', '--verbose'] : [x]));
   assert.equal(traced.stdin, config.prompt);
 });
+
+test('live observers see bounded stdout only and cannot alter the captured evidence', async () => {
+  const seen = [];
+  const result = await runBoundedProcess({
+    command: process.execPath, args: ['-e', 'process.stdout.write("abcdef");process.stderr.write("private")'],
+    cwd: candidateDir, maxOutputBytes: 4,
+    onStdout(chunk) {
+      seen.push(chunk.toString());
+      chunk.fill(0);
+      throw new Error('disconnected');
+    }
+  });
+  assert.equal(seen.join(''), 'abcd');
+  assert.equal(result.stdout, 'abcd');
+  assert.equal(result.truncated, true);
+});

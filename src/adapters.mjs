@@ -84,7 +84,7 @@ export function buildAgentEnvironment(adapter, source = process.env) {
 
 /** Run a native child with bounded capture and a deadline. No shell is created. */
 export async function runBoundedProcess({ command, args = [], stdin = '', cwd, timeoutMs = DEFAULT_TIMEOUT_MS,
-  maxOutputBytes = DEFAULT_OUTPUT_BYTES, env = process.env }) {
+  onStdout, maxOutputBytes = DEFAULT_OUTPUT_BYTES, env = process.env }) {
   nativeCommand(command);
   if (!Array.isArray(args) || args.some(arg => typeof arg !== 'string' || arg.includes('\0'))) {
     throw new TypeError('args must be an array of strings without NUL bytes');
@@ -150,6 +150,10 @@ export async function runBoundedProcess({ command, args = [], stdin = '', cwd, t
         const kept = chunk.subarray(0, remaining);
         destination.push(kept);
         capturedBytes += kept.length;
+        // Observers see only captured bytes and cannot mutate the evidence.
+        if (destination === stdout && onStdout) {
+          try { onStdout(Buffer.from(kept)); } catch { /* best-effort telemetry */ }
+        }
       }
       if (outputBytes > maxOutputBytes) stop('output-limit');
     };
@@ -186,7 +190,7 @@ export async function runBoundedProcess({ command, args = [], stdin = '', cwd, t
 
 export async function runAgent(options) {
   const invocation = buildAgentInvocation(options);
-  const result = await runBoundedProcess({ ...invocation, cwd: options.candidateDir,
+  const result = await runBoundedProcess({ ...invocation, onStdout: options.recordTrace ? options.onStdout : undefined, cwd: options.candidateDir,
     maxOutputBytes: options.maxOutputBytes ?? (options.recordTrace ? 8 * 1024 * 1024 : DEFAULT_OUTPUT_BYTES), env: options.env ?? buildAgentEnvironment(options.adapter) });
   return { adapter: options.adapter, ...result };
 }

@@ -145,6 +145,7 @@ export async function runFactory(options) {
         const prompt=buildPrompt(task,profile,feedback,builderBrief);
         if(options.recordTrace) writeJson(path.join(attemptDir,'prompt.json'),{prompt,sha256:sha256(prompt)});
         builder=await runAgent({adapter:agent,candidateDir:candidate,prompt,recordTrace:options.recordTrace,
+          onStdout:chunk=>options.onAgentOutput?.(run.attempt,chunk),
           timeoutMs:task.budget.agentTimeoutMs,...(executionSpec.model!==null?{model:executionSpec.model}:{}),
           ...(executionSpec.executable!==null?{executable:executionSpec.executable}:{}),
           ...(executionSpec.maxBudgetUsd!==null?{maxBudgetUsd:executionSpec.maxBudgetUsd}:{})});
